@@ -8,6 +8,7 @@ sequenceDiagram
   GitHub->>Actions: on.schedule.cron: nightly
   GitHub->>Actions: actions/checkout
   Nixpkgs->>Actions: cachix/install-nix-action
+  note over Cachix: [3p]
   Cachix->>Actions: Set up nix binary cache
   Nixpkgs-->>Actions: Fetch deps specified by<br> flake.nix +  flake.lock
   Actions->>Actions: nix build
@@ -31,7 +32,6 @@ sequenceDiagram
   GitHub release->>Brew user: Download nightly-brew-aarch64
   note over Choco user: [3p] choco: ton-nightly<br>(./packages/chocolatey)
   GitHub release->>Choco user: Download nightly-windows-x86_64
-
 ```
 
 Legend:
