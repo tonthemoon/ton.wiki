@@ -1,0 +1,38 @@
+## Nightly release pipeline
+
+```mermaid
+sequenceDiagram
+  Developer->>GitHub: Push
+  Note over Actions: ephemeral build hosts
+  Note over Actions: *-nightly actions
+  GitHub->>Actions: on.schedule.cron: nightly
+  GitHub->>Actions: actions/checkout
+  Nixpkgs->>Actions: cachix/install-nix-action
+  Cachix->>Actions: Set up nix binary cache
+  Nixpkgs-->>Actions: Fetch deps specified by<br> flake.nix +  flake.lock
+  Actions->>Actions: nix build
+  Note over GitHub release: release host
+  Actions->>GitHub release: gh release create nightly-linux-x86_64
+  opt deb
+    Actions->>Actions: ./packages/deb.sh
+    Actions->>GitHub release: gh release create nightly-deb
+  end
+  opt rpm
+    Actions->>Actions: ./packages/rpm.sh
+    Note over tonthemoon/ton-repo: release host
+    Actions->>tonthemoon/ton-repo: git commit -m "nightly" && git push
+  end
+  Actions->>Cachix: Push nix binary cache
+  note over DEB user: GitHub release<br>nightly-deb/Packages
+  GitHub release->>DEB user: Download nightly-deb
+  note over AUR user: [3p] AUR: ton-git-bin<br>(./packages/arch)
+  GitHub release->>AUR user: Download nightly-linux-x86_64
+  note over Brew user: tap tonthemoon/ton-repo<br>(tonthemoon/homebrew-ton-repo)
+  GitHub release->>Brew user: Download nightly-brew-aarch64
+  note over Choco user: [3p] choco: ton-nightly<br>(./packages/chocolatey)
+  GitHub release->>Choco user: Download nightly-windows-x86_64
+
+```
+
+Legend:
+- 3p = third party service
