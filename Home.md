@@ -24,8 +24,10 @@ sequenceDiagram
     Actions->>tonthemoon/ton-repo: git commit -m "nightly" && git push
   end
   Actions->>Cachix: Push nix binary cache
-  note over DEB user: GitHub release<br>nightly-deb/Packages
+  note over DEB user: GH release nightly-deb<br>(./packages/deb)
   GitHub release->>DEB user: Download nightly-deb
+  note over RPM user: tonthemoon/ton-repo<br>(./packages/rpm)
+  tonthemoon/ton-repo->>RPM user: Download ton-dev-1670891732.aarch64.rpm
   note over AUR user: [3p] AUR: ton-git-bin<br>(./packages/arch)
   GitHub release->>AUR user: Download nightly-linux-x86_64
   note over Brew user: tap tonthemoon/ton-repo<br>(tonthemoon/homebrew-ton-repo)
@@ -35,4 +37,4 @@ sequenceDiagram
 ```
 
 Legend:
-- 3p = third party service
+- 3p = third party service for which we need an account
